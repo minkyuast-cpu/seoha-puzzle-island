@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1786e7">
+<meta name="description" content="서하를 위한 9조각 그림 퍼즐과 소리 나는 단어 도감">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<title>서하의 퍼즐섬</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
+<header class="topbar">
+  <button class="brand" id="homeLogo" aria-label="홈으로"><span class="brand-icon">🧩</span><span>서하의 <b>퍼즐섬</b></span></button>
+  <div class="top-actions"><button class="top-button" id="install">⬇ <span>설치하기</span></button><button class="top-button sound" id="sound" aria-label="소리 설정" aria-pressed="true">🔊</button></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div id="modal" class="modal-backdrop" hidden></div>
+<div id="toast" role="status" class="toast" hidden></div>
+<script src="./extra.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
