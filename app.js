@@ -71,7 +71,7 @@ function bindCalls(){document.querySelectorAll('[data-call]').forEach(el=>el.onc
   const id=+el.dataset.call;
   playing=new Audio('./sounds/'+id+'.mp3');playing.volume=.72;playing.play().catch(()=>showToast('소리를 불러오지 못했어요.'));
 })}
-function home(){
+function catalogHome(){
  current=null;selected=null;closeModal();clearTimeout(previewTimer);
  const next=words.find(w=>!state.completed.includes(w.id));const n=state.completed.length;
  app.innerHTML='<section class="hero"><div class="hero-copy"><h1>서하야,<br><em>그림을 맞춰 볼까?</em></h1><p>' +words.length+'가지 그림과 이름을 만나요.<br>발바닥을 누르면 동물 소리도 들려요.</p><button id="start" class="primary">🧩 '+(n===words.length?'다시 퍼즐 놀기':'퍼즐 시작하기')+'</button></div><div class="hero-art" aria-hidden="true">'+[102,103,100,101].map(id=>'<div class="mini">'+picture(id)+'<span class="mini-label">'+words[id].name+'</span></div>').join('')+'</div></section>'+
@@ -149,13 +149,118 @@ installButton.onclick=async()=>{
 };
 function showInstallHelp(){
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
- openModal('<div class="reward">📱</div><h2>퍼즐섬 설치하기</h2><p>홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</p><div class="install-steps">'+(ios?'<p>1. Safari에서 이 페이지 열기</p><p>2. 공유 버튼 누르기</p><p>3. 홈 화면에 추가 선택하기</p>':'<p>1. Chrome 또는 기본 브라우저에서 열기</p><p>2. 오른쪽 위 메뉴(⋮) 누르기</p><p>3. 앱 설치 또는 홈 화면에 추가 선택하기</p>')+'</div><button class="primary" id="installClose" style="margin-top:17px">알겠어요</button>');
+ openModal('<div class="reward">📱</div><h2>놀이섬 설치하기</h2><p>홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</p><div class="install-steps">'+(ios?'<p>1. Safari에서 이 페이지 열기</p><p>2. 공유 버튼 누르기</p><p>3. 홈 화면에 추가 선택하기</p>':'<p>1. Chrome 또는 기본 브라우저에서 열기</p><p>2. 오른쪽 위 메뉴(⋮) 누르기</p><p>3. 앱 설치 또는 홈 화면에 추가 선택하기</p>')+'</div><button class="primary" id="installClose" style="margin-top:17px">알겠어요</button>');
  $('#installClose').onclick=closeModal;
 }
 soundButton.onclick=()=>{state.sound=!state.sound;playing?.pause();if(!state.sound&&'speechSynthesis' in window)window.speechSynthesis.cancel();save();updateSound();if(state.sound)speak('안녕, 서하야!')};
 $('#homeLogo').onclick=home;
 modal.onclick=e=>{if(e.target===modal)closeModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const lengthOfRound=20;
+const easy=words.slice(0,16).concat(words.filter(w=>'소 돼지 개구리 원숭이 펭귄 나비 딸기 포도 수박 당근 우유 기차 비행기 모자 하마'.split(' ').includes(w.name)));
+let transition,locked=false;
+const spots=[[142,47],[176,47],[210,47],[244,47],[125,81],[159,81],[193,81],[227,81],[261,81],[108,115],[142,115],[176,115],[210,115],[244,115],[278,115],[125,149],[159,149],[193,149],[227,149],[261,149]];
+function orchard(n,harvest=false){
+ return `<svg class="orchard" viewBox="0 0 386 232" aria-hidden="true">
+ <defs>
+ <g id="fruit"><path d="M0 -6Q0 -15 -4 -16" stroke="#714126" stroke-width="3" fill="none"/><path fill="#eff867" d="M0 -10Q2 -19 12 -16Q9 -9 0 -10"/>
+ <path fill="#ff4644" stroke="#fff4c7" stroke-width="1.6" d="M0 -8C-18 -16 -17 17 -2 13Q0 12 2 13C17 17 18 -16 0 -8"/><ellipse cx="-6" cy="-2" rx="2.6" ry="4" fill="#ffbba2"/></g>
+ </defs>
+ <circle cx="44" cy="45" r="24" fill="#ffe472" stroke="#fff3ac" stroke-width="6"/>
+ <path fill="#a3db81" d="M0 193Q60 130 164 188Q300 128 386 163V232H0Z"/>
+ <path fill="#d3ec88" d="M0 185Q123 153 386 207V232H0Z"/>
+ <ellipse fill="#89be61" cx="193" cy="210" rx="79" ry="9"/>
+ <g style="transform-origin:193px 211px;transform:scale(${.78+n*.011});transition:transform .4s">
+ <path fill="#a56542" d="M165 212Q185 202 174 135H211Q202 201 222 212Z"/>
+ <path fill="#178963" d="M95 114Q60 66 119 52Q125 10 168 19Q198 -15 233 19Q278 11 282 58Q339 79 302 122Q319 159 278 166Q251 196 194 173Q134 197 111 164Q66 155 95 114"/>
+ <path fill="#53bd63" d="M92 106Q69 59 123 51Q136 8 172 23Q198 -10 231 23Q270 15 279 58Q332 78 294 117Q312 153 265 153Q240 177 193 156Q138 180 118 150Q76 148 92 106"/>
+ <path d="M118 69Q125 59 139 60M150 41Q154 34 164 34M281 80Q289 84 290 91" stroke="#94e481" stroke-width="7" stroke-linecap="round" fill="none"/>
+ ${spots.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${i<n?`<use href="#fruit" class="ripe" style="--dx:${193-x}px;--dy:${193-y}px;--delay:${i*.065}s"/>`:'<circle r="7" fill="#ffffff69"/><circle r="3" fill="#fff2a4"/>'}</g>`).join('')}</g>
+ <g fill="#fff8de"><circle cx="45" cy="203" r="7"/><circle cx="336" cy="187" r="6"/><circle cx="318" cy="206" r="4"/></g>
+ <g fill="#ffb82c"><circle cx="45" cy="203" r="3"/><circle cx="336" cy="187" r="3"/></g>
+ ${harvest?'<path d="M147 193H239L229 224H157Z" fill="#d68837"/><path d="M149 195H237M159 213H227" stroke="#ffcc6a" stroke-width="7" stroke-linecap="round"/><path d="M185 205q8 12 16 0" stroke="#76402b" stroke-width="3" fill="none"/>':''}
+ </svg>`;
+}
+function resetPlay(){
+ clearTimeout(transition); clearTimeout(hintTimer);clearTimeout(previewTimer);
+ playing?.pause(); window.speechSynthesis?.cancel();locked=false;closeModal();top();
+}
+function home(){
+ resetPlay();current=null;
+ const n=state.round?.at||0;
+ app.innerHTML=`<section class="garden"><div class="scene">${orchard(n)}<strong class="count">🍎 ${n} / 20</strong></div>
+ <h1>서하의 사과나무</h1><p>이름을 듣고 그림을 찾으면 사과가 열려요!</p>
+ <button class="grow" id="listen">▶　${n?'이어서 놀기':'듣고 찾기'}</button>
+ <p>🧺 지금까지 ${state.baskets||0}바구니 수확했어요</p>
+ <button class="book" id="book">그림 도감 · 퍼즐 보기</button></section>`;
+ $('#book').onclick=catalogHome;
+ $('#listen').onclick=()=>{
+   if(!state.sound){state.sound=true;updateSound()}
+   if(!state.round){
+     const pool=shuffled(words.filter(w=>!easy.includes(w)&&w.name!=='배'));
+     const targets=shuffled(easy).slice(0,state.baskets?10:16);
+     for(const w of pool)if(targets.length<20&&!targets.some(t=>t.name===w.name))targets.push(w);
+     const positions=shuffled(Array.from({length:20},(_,i)=>i%3));
+     state.round={at:0,items:shuffled(targets).map((t,i)=>{
+       const choices=[];
+       for(const w of shuffled(easy)){
+         if(w.cat!==t.cat&&!choices.some(v=>v.cat===w.cat)&&w.name!==t.name)choices.push(w);
+         if(choices.length===2)break;
+       }
+       choices.splice(positions[i],0,t);
+       return {target:t.id,ids:choices.map(w=>w.id)};
+     })};
+   }
+   save();ask();
+ };
+}
+function ask(){
+ resetPlay();
+ const round=state.round, n=round.at, {target,ids}=round.items[n],name=words[target].name;
+ app.innerHTML=`<section class="garden quiz"><div class="scene">${orchard(n)}<strong class="count">🍎 ${n} / 20</strong></div>
+ <button class="repeat" id="repeat" aria-label="${name} 다시 듣기">🔊　${name} <small>다시 듣기</small></button>
+ <div class="choices">${ids.map(id=>`<button class="choice" data-id="${id}">${picture(id)}</button>`).join('')}</div>
+ <p id="tip">그림을 톡 눌러 봐!</p><button class="book" id="rest">잠깐 쉬기</button></section>`;
+ const read=()=>{if(!locked){if(!state.sound){state.sound=true;save();updateSound()}speak(name,true)}};
+ $('#repeat').onclick=read;
+ if(state.sound)read();
+ let misses=0;
+ const cards=[...app.querySelectorAll('.choice')];
+ for(const card of cards)card.onclick=()=>{
+   if(locked||card.disabled)return;
+   if(+card.dataset.id!==target){
+     card.disabled=true;misses++;$('#tip').textContent='한 번 더 찾아볼까?';
+     if(misses===2)cards.find(c=>!c.disabled).classList.add('hintMe');
+     speak(name);return;
+   }
+   locked=true;card.className='choice right';
+   round.at++;const done=round.at===lengthOfRound;
+   if(done){state.baskets=(state.baskets||0)+1;state.round=null}
+   save();
+   $('#tip').textContent=['찾았다!','참 잘했어!','멋지다!','딩동댕!','사과가 열렸어!'] [n%5];
+   $('.scene').innerHTML=orchard(n+1)+'<strong class="count">🍎 '+(n+1)+' / 20</strong>';
+   const fruit=app.querySelectorAll('.ripe')[n];fruit.classList.add('pop');
+   if((n+1)%5===0)celebrate();
+   speak(['맞아!','잘했어!','멋져!'][n%3]);
+   transition=setTimeout(done?finish:ask,(n+1)%5===0?1650:1300);
+ };
+ $('#rest').onclick=home;
+}
+function celebrate(){
+ for(let i=0;i<26;i++){
+  const bit=document.createElement('i');bit.className='petal';
+  bit.style.cssText='left:'+Math.random()*99+'%;background:'+['#ffc531','#ff6661','#59dfa6','#ffaada'][i%4]+';animation-delay:'+Math.random()*.3+'s';
+  $('.garden').append(bit);bit.onanimationend=()=>bit.remove();
+ }
+}
+function finish(){
+ resetPlay();
+ app.innerHTML=`<section class="garden harvest"><div class="scene">${orchard(20,true)}</div>
+ <h1>서하야, 다 찾았어!</h1><p>사과 20개를 모았어요</p><p>🧺 나의 수확 기록　${state.baskets}바구니</p>
+ <button class="grow" id="again">한 번 더 놀기</button><p><button class="book" id="end">오늘은 여기까지</button></p></section>`;
+ celebrate();speak('우와! 서하야, 사과 스무 개를 다 모았어!');
+ $('#again').onclick=()=>{home();$('#listen').click()};$('#end').onclick=home;
+}
 updateSound();updateInstall();home();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 
