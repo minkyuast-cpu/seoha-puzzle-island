@@ -261,6 +261,33 @@ function finish(){
  celebrate();speak('우와! 서하야, 사과 스무 개를 다 모았어!');
  $('#again').onclick=()=>{home();$('#listen').click()};$('#end').onclick=home;
 }
+// A short slide should still activate the button under the first fingertip.
+if(isInstalled()){
+ document.documentElement.classList.add('installed-app');
+ let press=null;
+ app.addEventListener('touchstart',e=>{
+   const button=e.target.closest('.garden button:enabled');
+   if(!button)return;
+   if(e.cancelable)e.preventDefault();
+   if(press||e.touches.length!==1)return;
+   const t=e.changedTouches[0];
+   press={button,id:t.identifier,x:t.clientX,y:t.clientY};
+   button.classList.add('held');
+ },{passive:false});
+ function release(e){
+   if(!press)return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===press.id);
+   if(!t)return;
+   const {button,x,y}=press;
+   press=null;
+   button.classList.remove('held');
+   if(e.type==='touchcancel'||!button.isConnected)return;
+   if(e.cancelable)e.preventDefault();
+   if(Math.hypot(t.clientX-x,t.clientY-y)<=48||button.contains(document.elementFromPoint(t.clientX,t.clientY)))button.click();
+ }
+ app.addEventListener('touchend',release,{passive:false});
+ app.addEventListener('touchcancel',release);
+}
 updateSound();updateInstall();home();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 
