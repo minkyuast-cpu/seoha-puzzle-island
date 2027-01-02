@@ -64,3 +64,26 @@ main{position:relative;z-index:1;width:min(1068px,100%);margin:auto;padding:6px 
 @media(max-height:700px){.quiz .orchard{height:29dvh}.garden{margin:0;padding-bottom:8px}.quiz p{margin:6px}.repeat{margin:8px auto 12px;padding:8px 14px}.choices{max-width:66dvh;margin:auto}}
 @media(orientation:landscape) and (max-height:540px){.garden{display:grid;grid-template-columns:42% 58%;align-items:center;max-width:850px}.scene{grid-row:1/7;height:100%;display:grid;align-items:center}.orchard,.quiz .orchard{height:53dvh}.garden>*:not(.scene,.petal){grid-column:2;margin:4px auto}.choices{max-width:85dvh;width:100%}.garden p{font-size:13px}.grow,.repeat{font-size:19px;padding:8px 16px}.book{padding:8px 14px}.topbar{padding:4px 12px}}
 @media(prefers-reduced-motion:reduce){.garden *{animation:none!important}.petal{display:none}}
+
+/* Keep the installed orchard stationary. The picture book scrolls normally. */
+html.installed-app:has(.garden):not(:has(#modal:not([hidden]))),
+.installed-app body:has(.garden):not(:has(#modal:not([hidden]))){
+ overflow:hidden;overscroll-behavior:none;touch-action:none;
+}
+.installed-app .garden,.installed-app .garden *{
+ touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+.installed-app .garden button.held{filter:brightness(.92)}
+.installed-app main:has(.garden){padding-block:0}
+.installed-app .garden{margin-block:0}
+@media(min-height:541px){
+ .installed-app .garden .orchard{height:clamp(80px,calc(100dvh - 420px),36dvh)}
+ .installed-app .quiz .orchard{height:clamp(80px,calc(100dvh - 325px - min(31vw,28dvh,224px)),36dvh)}
+ .installed-app .choices{max-width:90dvh;margin:auto}
+}
+@media(max-height:740px){
+ .installed-app body:has(.garden) .topbar{padding-block:5px}
+ .installed-app .garden{padding-bottom:6px}
+ .installed-app .garden p,.installed-app .garden h1{margin-block:5px}
+ .installed-app .garden .grow,.installed-app .garden .repeat{margin-block:6px 12px;padding-block:8px}
+}
